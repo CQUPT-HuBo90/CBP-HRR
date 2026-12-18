@@ -1,14 +1,4 @@
 #!/usr/bin/env bash
-# Protocol-3: train CBP-HRR on the GenImage SD v1.4 training set (162,000 real + 162,000 generated).
-# Parameters = the paper run residual_ai_detector_sdv4_resnet50_D32_sdv4_train_hc49_e40:
-#   target planes 6/7/8, 49 residual statistics (normalized), ResNet-50 from scratch, 40 epochs,
-#   AdamW lr 1e-4 (constant), weight decay 1e-4, global batch 64 on 2 GPUs, random 128x128 crop, no AMP, seed 123.
-#
-#   bash scripts/train_protocol3_sdv14.sh
-#   GPUS=0 NPROC=1 bash scripts/train_protocol3_sdv14.sh          # one GPU; the global batch stays 64
-#   RESUME=checkpoints_ai_detector/detector/protocol3_sdv14/last.pt bash scripts/train_protocol3_sdv14.sh
-#
-# Output: $SAVE_DIR/$RUN_NAME/{best.pt,last.pt,args.json,train_log.csv,metrics.json,data_summary.json}
 set -euo pipefail
 cd "$(dirname "$0")/.."
 

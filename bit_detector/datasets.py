@@ -17,7 +17,6 @@ MAX_IMAGE_LOAD_ATTEMPTS = 10
 ORIGINAL_PATCH_SIZE = 48
 ORIGINAL_PATCH_STRIDE = 48
 
-# Large image datasets can contain otherwise decodable JPEGs missing a few trailing bytes.
 ImageFile.LOAD_TRUNCATED_IMAGES = True
 
 

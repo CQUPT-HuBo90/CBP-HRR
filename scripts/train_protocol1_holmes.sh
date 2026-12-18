@@ -1,17 +1,4 @@
 #!/usr/bin/env bash
-# Protocol-1: train CBP-HRR on the AIGI-Holmes training set (<root>/{0_real,1_fake}, about 65,000 images;
-# images whose short side is below 128 are skipped). Same frozen predictors as Protocol-2/3.
-# Parameters = the paper run holmes_hc49_bit678_e40; identical to Protocol-2/3 except the training set and
-# 12 data-loading workers per GPU:
-#   target planes 6/7/8, 49 residual statistics (normalized), ResNet-50 from scratch, 40 epochs,
-#   AdamW lr 1e-4 (constant), weight decay 1e-4, global batch 64 on 2 GPUs, random 128x128 crop, no AMP, seed 123.
-#
-#   bash scripts/train_protocol1_holmes.sh
-#   GPUS=0 NPROC=1 bash scripts/train_protocol1_holmes.sh         # one GPU; the global batch stays 64
-#   RESUME=checkpoints_ai_detector/detector/protocol1_holmes/last.pt bash scripts/train_protocol1_holmes.sh
-#
-# Output: $SAVE_DIR/$RUN_NAME/{best.pt,last.pt,args.json,train_log.csv,metrics.json,data_summary.json,
-#                              skipped_small_images.txt}
 set -euo pipefail
 cd "$(dirname "$0")/.."
 

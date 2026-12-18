@@ -1,14 +1,4 @@
 #!/usr/bin/env bash
-# Protocol-2: train CBP-HRR on the ForenSynths ProGAN training set (20 classes, 360,059 real + 360,060 generated).
-# Parameters = the paper run sdv4_hc49_bit678_e40_progan; identical to Protocol-3 except the training set:
-#   target planes 6/7/8, 49 residual statistics (normalized), ResNet-50 from scratch, 40 epochs,
-#   AdamW lr 1e-4 (constant), weight decay 1e-4, global batch 64 on 2 GPUs, random 128x128 crop, no AMP, seed 123.
-#
-#   bash scripts/train_protocol2_progan.sh
-#   GPUS=0 NPROC=1 bash scripts/train_protocol2_progan.sh         # one GPU; the global batch stays 64
-#   RESUME=checkpoints_ai_detector/detector/protocol2_progan/last.pt bash scripts/train_protocol2_progan.sh
-#
-# Output: $SAVE_DIR/$RUN_NAME/{best.pt,last.pt,args.json,train_log.csv,metrics.json,data_summary.json}
 set -euo pipefail
 cd "$(dirname "$0")/.."
 

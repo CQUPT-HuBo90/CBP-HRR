@@ -6,13 +6,10 @@ import torch
 import torch.nn.functional as F
 
 
-# Target bit-planes of CBP-HRR (8 = least significant bit). Plane k is predicted from the k-1 higher planes,
-# so the frozen predictors are the q -> q+1 models with q = 5, 6, 7.
 RESIDUAL_BITS = (6, 7, 8)
 PREDICTOR_QUANT_START = 5
 PREDICTOR_QUANT_END = 8
 
-# The 49 global residual statistics: 15 per target plane, then 4 inter-plane consistency statistics.
 PER_BIT_FEATURES = (
     "mean",
     "std",
@@ -131,7 +128,6 @@ def residual_handcrafted_features(
     residual_maps: dict[int, torch.Tensor],
     nonblack_threshold: float = 10.0 / 255.0,
 ) -> torch.Tensor:
-    """The 49 global residual statistics of a batch: residual_maps[bit] is a [B,3,H,W] map for bits 6, 7, 8."""
     features: list[torch.Tensor] = []
     bit_error_masks: dict[int, torch.Tensor] = {}
     expected_shape: tuple[int, int, int] | None = None

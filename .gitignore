@@ -1,4 +1,3 @@
-# Python/runtime files
 __pycache__/
 *.py[cod]
 *.so
@@ -9,36 +8,29 @@ __pycache__/
 .vscode/
 .fuse_hidden*
 
-# Local environments
 .venv/
 venv/
 env/
 
-# Datasets and training artifacts stay local
 datasets/
 checkpoints_ai_detector/
 
-# Common model-weight formats outside the checkpoint directory
 *.pt
 *.pth
 *.ckpt
 *.safetensors
 *.onnx
 
-# Generated experiment outputs stay local
 results/
 runs/
 wandb/
 tensorboard/
 
-# Large feature/data archives
 *.npz
 *.npy
 
-# Logs and temporary files
 *.log
 *.tmp
 *.swp
 
-# Released model weights (predictors and the three protocol detectors)
 !checkpoints/**/*.pt

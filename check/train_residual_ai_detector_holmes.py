@@ -1,12 +1,4 @@
 #!/usr/bin/env python3
-"""Protocol-1 training: the CBP-HRR detector trained on the AIGI-Holmes training set.
-
-Wraps check/train_residual_ai_detector.py without modifying it: the --train-dataset forensynths scanner is
-replaced by a scanner of <holmes-train-root>/{0_real,1_fake}; every other argument is passed through.
-The frozen bit-plane predictors are the same as in Protocol-2 and Protocol-3 (not retrained on Holmes images).
-Images whose short side is below --image-size cannot give a random training patch and are skipped
-(the skipped paths are written to <save-dir>/<run-name>/skipped_small_images.txt).
-"""
 from __future__ import annotations
 
 import argparse
@@ -20,9 +12,9 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-import check.train_residual_ai_detector as base_train  # noqa: E402
-from bit_detector.datasets import ImageRecord  # noqa: E402
-from check.common import iter_images  # noqa: E402
+import check.train_residual_ai_detector as base_train
+from bit_detector.datasets import ImageRecord
+from check.common import iter_images
 
 
 def parse_holmes_args() -> tuple[argparse.Namespace, list[str]]:

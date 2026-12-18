@@ -33,7 +33,6 @@ def load_bitplane_models(
     checkpoint_name: str = "best.pt",
     device: torch.device | str = "cpu",
 ) -> dict[int, BitRecoveryRestormer]:
-    """Loads the frozen predictors of bits 6, 7, 8 from <checkpoint_dir>/bitpos_0{6,7,8}/<checkpoint_name>."""
     models: dict[int, BitRecoveryRestormer] = {}
     checkpoint_root = Path(checkpoint_dir)
     for quant in range(PREDICTOR_QUANT_START, PREDICTOR_QUANT_END):
@@ -61,7 +60,6 @@ def residual_maps_for_bits(
     models: dict[int, BitRecoveryRestormer],
     images: torch.Tensor,
 ) -> dict[int, torch.Tensor]:
-    """Residual map of each target plane: |1[sigmoid(predictor logits) >= 0.5] - observed bit|."""
     maps: dict[int, torch.Tensor] = {}
     for bit in RESIDUAL_BITS:
         quant = bit - 1
@@ -80,6 +78,5 @@ def compute_detector_residual_inputs(
     models: dict[int, BitRecoveryRestormer],
     images: torch.Tensor,
 ) -> tuple[torch.Tensor, dict[int, torch.Tensor]]:
-    """Returns the 9-channel input of the local structural branch and the per-plane maps for the statistics."""
     maps = residual_maps_for_bits(models, images)
     return torch.cat([maps[bit] for bit in RESIDUAL_BITS], dim=1), maps

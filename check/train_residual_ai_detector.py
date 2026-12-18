@@ -225,7 +225,6 @@ def run_train_epoch(
 
 
 def _save_checkpoint_payload(payload: dict[str, object], path: Path) -> None:
-    """Save locally first, then publish with an OSSFS-compatible fallback."""
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.NamedTemporaryFile(
@@ -267,9 +266,6 @@ def _save_checkpoint_payload(payload: dict[str, object], path: Path) -> None:
                 if attempt < 4:
                     time.sleep(min(2 ** attempt, 8))
 
-        # Object-storage FUSE mounts can make a newly uploaded object temporarily
-        # invisible to rename(). A direct copy is less atomic, but it preserves
-        # training progress when all rename attempts fail.
         for attempt in range(5):
             try:
                 shutil.copyfile(local_temporary_path, path)
@@ -337,7 +333,6 @@ def main() -> None:
         if args.batch_size % world_size != 0:
             raise ValueError("--batch-size must be divisible by the number of DDP processes")
 
-        # Fixed model configuration, recorded in args.json and in the checkpoints for the test script.
         args.res_bits = list(RESIDUAL_BITS)
         args.quant_start = PREDICTOR_QUANT_START
         args.quant_end = PREDICTOR_QUANT_END
@@ -410,7 +405,6 @@ def main() -> None:
             handcrafted_hidden_dim=args.handcrafted_hidden_dim,
         ).to(device)
 
-        # The 49 statistics are standardized with the mean/std of the training set, computed once before training.
         if resume_checkpoint is not None:
             detector.load_state_dict(resume_checkpoint["model_state"])
             feature_mean = resume_checkpoint["feature_mean"].detach().float().cpu()

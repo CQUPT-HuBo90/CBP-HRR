@@ -1,12 +1,4 @@
 #!/usr/bin/env python3
-"""Print a test run's per-source ACC/AP in the column order of the paper tables, with mAcc/mAP.
-
-Reads <out-dir>/subset_metrics.csv written by the test scripts and writes <out-dir>/paper_table.csv.
-Values are x100 and truncated (not rounded) to two decimals, as in the paper. mAcc/mAP are the means over
-the 10 Protocol-1 generators or over the 15 Protocol-2/3 test sources; the extra subsets that the
-Protocol-2/3 test also scans (ForenSynths crn, imle, seeingdark, stylegan2, whichfaceisreal and
-GenImage biggan) are not part of the paper tables and are left out here.
-"""
 from __future__ import annotations
 
 import argparse
@@ -26,8 +18,8 @@ HOLMES = ["Janus", "Janus-Pro-1B", "Janus-Pro-7B", "Show-o", "LlamaGen", "Infini
           "PixArt-XL", "SD35-L", "FLUX"]
 COLUMNS = {
     "1": [(name, "AIGI-Holmes", name) for name in HOLMES],
-    "2": GANS + DIFFUSION + OTHERS,   # Tables II/III: trained on ProGAN
-    "3": DIFFUSION + GANS + OTHERS,   # Tables IV/V: trained on SD v1.4
+    "2": GANS + DIFFUSION + OTHERS,
+    "3": DIFFUSION + GANS + OTHERS,
 }
 
 
@@ -38,12 +30,11 @@ def truncate(value: float) -> str:
 
 
 def to_float(text: str) -> float:
-    """AP is empty when a source has only one class (possible in --max-samples runs)."""
     return float(text) if text not in ("", "None") else float("nan")
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser = argparse.ArgumentParser(description="Summarize ACC and AP by source.")
     parser.add_argument("--protocol", choices=sorted(COLUMNS), required=True)
     parser.add_argument("--out-dir", required=True, help="directory holding subset_metrics.csv")
     args = parser.parse_args()

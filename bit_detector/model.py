@@ -159,12 +159,6 @@ class Upsample(nn.Module):
 
 
 class BitRecoveryRestormer(nn.Module):
-    """U-shaped Restormer bitplane predictor for q-bit to (q+1)-bit recovery.
-
-    The model returns raw logits for the next bitplane. Training should use
-    BCEWithLogitsLoss, and inference should apply sigmoid outside the model.
-    """
-
     def __init__(
         self,
         inp_channels: int = 3,
@@ -317,7 +311,6 @@ class HandcraftedFeatureMLP(nn.Module):
 
 
 def _build_resnet50_encoder(input_channels: int) -> tuple[nn.Module, int]:
-    """ResNet-50 trained from scratch, with the first convolution widened to the residual-map channels."""
     backbone = resnet50(weights=None)
     old_conv = backbone.conv1
     if input_channels != old_conv.in_channels:
@@ -338,9 +331,6 @@ def _build_resnet50_encoder(input_channels: int) -> tuple[nn.Module, int]:
 
 
 class ResidualAIDetector(nn.Module):
-    """CBP-HRR detector: local structural branch (ResNet-50 on the stacked residual maps of planes 6, 7, 8)
-    and global statistical branch (MLP on the normalized 49 residual statistics), fused by a linear classifier."""
-
     def __init__(
         self,
         input_channels: int = 9,

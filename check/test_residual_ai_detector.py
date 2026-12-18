@@ -13,7 +13,7 @@ PROJECT_ROOT = Path(__file__).resolve().parents[1]
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
-from bit_detector.bit_ops import HANDCRAFTED_FEATURE_DIM, handcrafted_feature_names, residual_handcrafted_features
+from bit_detector.bit_ops import HANDCRAFTED_FEATURE_DIM, RESIDUAL_BITS, residual_handcrafted_features
 from bit_detector.datasets import BitResidualDataset
 from bit_detector.model import ResidualAIDetector
 from bit_detector.recovery import compute_detector_residual_inputs, load_bitplane_models
@@ -25,22 +25,6 @@ from check.common import (
     scan_genimage_val,
     write_csv,
 )
-
-
-# Configuration of the CBP-HRR main model. Checkpoints written by earlier versions of the training code record
-# these fields; a checkpoint whose recorded value differs (an ablation variant) is rejected.
-MAIN_MODEL_CONFIG = {
-    "res_bits": [6, 7, 8],
-    "quant_start": 5,
-    "quant_end": 8,
-    "residual_input_mode": "enhanced",
-    "handcrafted_residual_input_mode": "enhanced",
-    "handcrafted_feature_set": "residual49",
-    "exclude_handcrafted_group": "none",
-    "no_handcrafted": False,
-    "no_image_branch": False,
-    "normalize_handcrafted": True,
-}
 
 
 def parse_args() -> argparse.Namespace:
@@ -58,52 +42,22 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument(
         "--recovery-checkpoint-dir",
         default="",
-        help="bit-plane predictor directory; default: the directory recorded in the detector checkpoint",
+        help="predictor directory (defaults to the path in the checkpoint)",
     )
     return parser.parse_args()
 
 
-def checkpoint_args(checkpoint: dict[str, object]) -> argparse.Namespace:
-    raw_saved_args = checkpoint.get("args", {})
-    if not isinstance(raw_saved_args, dict):
-        raise ValueError("checkpoint args must be a dict")
-    saved_args = dict(raw_saved_args)
-
-    mismatches = []
-    for key, expected in MAIN_MODEL_CONFIG.items():
-        value = saved_args.get(key, checkpoint.get(key))
-        if value is None:
-            continue
-        if isinstance(value, tuple):
-            value = list(value)
-        if value != expected:
-            mismatches.append(f"{key}={value!r} (main model: {expected!r})")
-    if mismatches:
-        raise ValueError("this code tests only the CBP-HRR main model; the checkpoint has " + ", ".join(mismatches))
-
-    stored_names = checkpoint.get("handcrafted_feature_names", saved_args.get("handcrafted_feature_names"))
-    if stored_names is not None and list(stored_names) != list(handcrafted_feature_names()):
-        raise ValueError("checkpoint handcrafted feature names do not match the 49 residual statistics")
-    model_state = checkpoint.get("model_state", {})
-    first_layer = model_state.get("handcrafted_encoder.net.0.weight") if isinstance(model_state, dict) else None
-    if first_layer is None or first_layer.ndim != 2 or int(first_layer.shape[1]) != HANDCRAFTED_FEATURE_DIM:
-        raise ValueError(f"checkpoint handcrafted encoder does not take {HANDCRAFTED_FEATURE_DIM} statistics")
-
-    saved_args["handcrafted_feature_dim"] = HANDCRAFTED_FEATURE_DIM
-    return argparse.Namespace(**saved_args)
-
-
-def build_detector(saved_args: argparse.Namespace, checkpoint: dict[str, object], device: torch.device) -> ResidualAIDetector:
+def load_detector(path: str | Path, device: torch.device) -> tuple[ResidualAIDetector, argparse.Namespace]:
+    checkpoint = torch.load(path, map_location="cpu")
+    saved_args = argparse.Namespace(**checkpoint["args"])
     detector = ResidualAIDetector(
-        input_channels=9,
-        handcrafted_dim=saved_args.handcrafted_feature_dim,
+        input_channels=3 * len(RESIDUAL_BITS),
+        handcrafted_dim=HANDCRAFTED_FEATURE_DIM,
         handcrafted_embed_dim=saved_args.handcrafted_embed_dim,
         handcrafted_hidden_dim=saved_args.handcrafted_hidden_dim,
     )
     detector.load_state_dict(checkpoint["model_state"])
-    detector.to(device)
-    detector.eval()
-    return detector
+    return detector.to(device).eval(), saved_args
 
 
 @torch.no_grad()
@@ -154,9 +108,7 @@ def predict_records(records, detector, recovery_models, saved_args, args, device
 def main() -> None:
     args = parse_args()
     device = torch.device(args.device if torch.cuda.is_available() or args.device == "cpu" else "cpu")
-    checkpoint = torch.load(args.detector_checkpoint, map_location="cpu")
-    saved_args = checkpoint_args(checkpoint)
-    detector = build_detector(saved_args, checkpoint, device)
+    detector, saved_args = load_detector(args.detector_checkpoint, device)
     recovery_models = load_bitplane_models(
         args.recovery_checkpoint_dir or saved_args.recovery_checkpoint_dir,
         checkpoint_name=saved_args.recovery_checkpoint_name,
